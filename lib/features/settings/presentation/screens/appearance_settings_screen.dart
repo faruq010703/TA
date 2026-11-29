@@ -52,7 +52,11 @@ class _AppearanceSettingsScreenState
       _letterSpacing = settings.letterSpacing;
       _colorTheme = settings.colorTheme;
       _enableLineShading = settings.enableLineShading;
-      _voiceProfile = settings.voiceProfile;
+      _voiceProfile = settings.voiceProfile.toLowerCase().contains('dian')
+          ? 'dian'
+          : (settings.voiceProfile.toLowerCase().contains('laras')
+              ? 'laras'
+              : 'bima');
       _speechRate = settings.speechRate;
       _syncWordHighlight = settings.syncWordHighlight;
       _autoSyllableSplit = settings.autoSyllableSplit;
@@ -74,7 +78,7 @@ class _AppearanceSettingsScreenState
     await notifier.toggleAutoSyllableSplit(_autoSyllableSplit);
 
     final tts = ref.read(ttsServiceProvider);
-    await tts.applyVoiceProfile(_voiceProfile);
+    await tts.setProfile(_voiceProfile);
     await tts.setSpeechRate(_speechRate);
 
     if (mounted) {
@@ -106,7 +110,7 @@ class _AppearanceSettingsScreenState
       _letterSpacing = 1.2;
       _colorTheme = ReaderColorTheme.cream;
       _enableLineShading = true;
-      _voiceProfile = 'Bima (Pria Tenang)';
+      _voiceProfile = 'bima';
       _speechRate = 0.9;
       _syncWordHighlight = true;
       _autoSyllableSplit = true;
@@ -126,9 +130,22 @@ class _AppearanceSettingsScreenState
     }
   }
 
-  Future<void> _testVoice(String profileName) async {
+  Future<void> _testVoice(String profileKey) async {
     final tts = ref.read(ttsServiceProvider);
-    await tts.testVoice(profileName);
+    await tts.stop();
+    await tts.setProfile(profileKey);
+    final String sampleText;
+    if (profileKey == 'bima') {
+      sampleText =
+          'Halo, ini adalah contoh suara pria yang tenang dan berbobot.';
+    } else if (profileKey == 'dian') {
+      sampleText =
+          'Halo, ini adalah contoh suara wanita yang tenang dan jelas.';
+    } else {
+      sampleText =
+          'Halo, ini adalah contoh suara wanita dengan artikulasi cepat dan tegas.';
+    }
+    await tts.speak(sampleText);
   }
 
   @override
@@ -808,20 +825,19 @@ class _AppearanceSettingsScreenState
     required String name,
     required String desc,
     required IconData icon,
-    String? profileKey,
+    required String profileKey,
   }) {
-    final pKey = profileKey ?? name.split(' ').first.toLowerCase();
-    final current = _voiceProfile.toLowerCase();
-    final isSelected = current == name.toLowerCase() ||
-        current == pKey ||
-        current.contains(pKey);
+    final isSelected = _voiceProfile == profileKey;
+
+    Future<void> selectProfile() async {
+      setState(() => _voiceProfile = profileKey);
+      final notifier = ref.read(settingsControllerProvider.notifier);
+      await notifier.updateVoiceProfile(profileKey);
+      await _testVoice(profileKey);
+    }
 
     return InkWell(
-      onTap: () {
-        setState(() => _voiceProfile = name);
-        // Langsung kunci profil suara di TtsService seketika saat kartu diklik
-        ref.read(ttsServiceProvider).applyVoiceProfile(name);
-      },
+      onTap: selectProfile,
       borderRadius: BorderRadius.circular(AppDimens.radiusL),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -846,13 +862,12 @@ class _AppearanceSettingsScreenState
         child: Row(
           children: [
             Radio<String>(
-              value: name,
-              groupValue: isSelected ? name : '',
+              value: profileKey,
+              groupValue: _voiceProfile,
               activeColor: AppColors.primary,
               onChanged: (val) {
                 if (val != null) {
-                  setState(() => _voiceProfile = val);
-                  ref.read(ttsServiceProvider).applyVoiceProfile(val);
+                  selectProfile();
                 }
               },
             ),
@@ -907,7 +922,7 @@ class _AppearanceSettingsScreenState
               ),
             ),
             OutlinedButton.icon(
-              onPressed: () => _testVoice(name),
+              onPressed: () => _testVoice(profileKey),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 minimumSize: const Size(80, 32),

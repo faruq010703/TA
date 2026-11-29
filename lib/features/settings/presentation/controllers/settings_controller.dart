@@ -111,7 +111,7 @@ class SettingsNotifier extends Notifier<ReaderSettings> {
       enableLineShading: true,
       speechRate: 0.9,
       pitch: 1.0,
-      voiceProfile: 'Bima - Pria Tenang',
+      voiceProfile: 'bima',
       syncWordHighlight: true,
       autoSyllableSplit: true,
     );

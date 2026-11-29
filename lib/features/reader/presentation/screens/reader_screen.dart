@@ -332,8 +332,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   Future<void> _playTts() async {
     final settings = ref.read(settingsControllerProvider);
+    await _ttsService.setProfile(settings.voiceProfile);
     await _ttsService.setSpeechRate(settings.speechRate);
-    await _ttsService.setPitch(settings.pitch);
 
     if (_ttsState == TtsPlaybackState.paused &&
         _ttsService.lastPausedCharIndex > 0) {

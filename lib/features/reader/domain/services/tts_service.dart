@@ -82,12 +82,13 @@ class TtsService {
   static const String _voicePrefKey = 'lexiread_selected_voice_profile';
 
   final FlutterTts _flutterTts = FlutterTts();
+  List<dynamic> _availableVoices = [];
   TtsPlaybackState _playbackState = TtsPlaybackState.stopped;
   late double _speechRate;
   late double _pitch;
   String _currentText = '';
   int _lastPausedCharIndex = 0;
-  String _selectedProfileName = 'Bima - Pria Tenang';
+  String _selectedProfileName = 'bima';
 
   late List<TtsVoiceProfile> _voiceProfiles;
 
@@ -99,6 +100,20 @@ class TtsService {
 
   Timer? _fallbackTicker;
   bool _receivedNativeProgress = false;
+
+  /// Memastikan daftar suara native dari engine TTS termuat dalam memori
+  Future<void> _ensureVoicesLoaded() async {
+    if (_availableVoices.isEmpty) {
+      try {
+        final dynamic raw = await _flutterTts.getVoices;
+        if (raw is List && raw.isNotEmpty) {
+          _availableVoices = raw;
+        }
+      } catch (e) {
+        debugPrint('TtsService _ensureVoicesLoaded error: $e');
+      }
+    }
+  }
 
   TtsService() {
     _voiceProfiles = _getInitialVoiceProfiles();
@@ -160,7 +175,7 @@ class TtsService {
         case 'bima':
           return 0.85; // Pitch tenang & berbobot
         case 'dian':
-          return 1.00; // Nada stabil, tidak melengking, lembut & tenang
+          return 1.05; // Nada stabil, tidak melengking, lembut & tenang
         case 'laras':
           return 1.15; // Lebih dinamis
         default:
@@ -172,7 +187,7 @@ class TtsService {
         case 'bima':
           return 0.75; // Pitch rendah/berat khas pria di Windows SAPI
         case 'dian':
-          return 1.00; // Pitch stabil dan tenang
+          return 1.05; // Pitch stabil dan tenang
         case 'laras':
           return 1.40; // Pitch cerah di Windows SAPI
         default:
@@ -184,7 +199,7 @@ class TtsService {
         case 'bima':
           return 0.85; // Bima pria tenang
         case 'dian':
-          return 1.00; // Dian nada stabil, tidak melengking, tenang & ramah
+          return 1.05; // Dian nada stabil, tidak melengking, tenang & ramah
         case 'laras':
           return 1.15; // Laras dinamis
         default:
@@ -289,6 +304,7 @@ class TtsService {
       try {
         final dynamic rawVoices = await _flutterTts.getVoices;
         if (rawVoices is List) {
+          _availableVoices = rawVoices;
           final idVoices = <Map<String, String>>[];
           for (final item in rawVoices) {
             if (item is Map) {
@@ -500,41 +516,149 @@ class TtsService {
     }
   }
 
-  /// Mengubah profil suara secara instan dengan parameter akustik adaptif per platform
-  Future<void> applyVoiceProfile(String profileName, {bool saveToPrefs = true}) async {
-    final lower = profileName.toLowerCase();
-    final profile = _voiceProfiles.firstWhere(
-      (p) =>
-          p.name.toLowerCase() == lower ||
-          p.id.toLowerCase() == lower ||
-          (lower.contains('bima') && p.id == 'bima') ||
-          (lower.contains('dian') && p.id == 'dian') ||
-          (lower.contains('laras') && p.id == 'laras'),
-      orElse: () => _voiceProfiles.first,
-    );
+  /// Mengatur dan mengunci profil suara (Key 'bima', 'dian', atau 'laras')
+  /// Serta menerapkan filter suara native & manipulasi frekuensi akustik
+  Future<void> setProfile(String rawKey, {bool saveToPrefs = true}) async {
+    final lower = rawKey.toLowerCase();
+    final String key;
+    if (lower.contains('dian')) {
+      key = 'dian';
+    } else if (lower.contains('laras')) {
+      key = 'laras';
+    } else {
+      key = 'bima';
+    }
 
-    _selectedProfileName = profile.name;
-    _pitch = getPlatformPitch(profile.id);
-    _speechRate = getPlatformSpeechRate(profile.id);
+    _selectedProfileName = key;
+    await _ensureVoicesLoaded();
 
-    try {
-      await _flutterTts.setPitch(_pitch);
-      await _flutterTts.setSpeechRate(_speechRate);
+    if (key == 'dian' || key == 'laras') {
+      // 1. Filter suara wanita: prioritaskan Gadis / Natural female, hindari keras Ardi/Andika/male
+      Map<String, String>? femaleVoice;
 
-      await _setNativeVoiceForProfile(profile);
-    } catch (e) {
-      debugPrint('applyVoiceProfile error: $e');
+      for (final item in _availableVoices) {
+        if (item is Map) {
+          final name = (item['name'] ?? '').toString();
+          final locale =
+              (item['locale'] ?? item['language'] ?? '').toString().toLowerCase();
+          final gender = (item['gender'] ?? '').toString().toLowerCase();
+          final nameLower = name.toLowerCase();
+
+          final isId = locale.contains('id') || nameLower.contains('indonesia');
+          if (!isId) continue;
+
+          // JANGAN PERNAH memilih voice yang mengandung kata 'Ardi', 'Andika', atau 'male'
+          final isForbiddenMale = nameLower.contains('ardi') ||
+              nameLower.contains('andika') ||
+              (gender.contains('male') && !gender.contains('female')) ||
+              (nameLower.contains('male') && !nameLower.contains('female'));
+          if (isForbiddenMale) continue;
+
+          final isGadis = name.contains('Gadis');
+          final isFemaleCandidate = isGadis ||
+              gender.contains('female') ||
+              nameLower.contains('female') ||
+              nameLower.contains('dfz#female') ||
+              nameLower.contains('ide#female');
+
+          if (isFemaleCandidate) {
+            femaleVoice = {
+              'name': name,
+              'locale': (item['locale'] ?? item['language'] ?? 'id-ID').toString(),
+            };
+            if (isGadis) break; // Prioritas utama: Gadis
+          }
+        }
+      }
+
+      if (femaleVoice != null) {
+        try {
+          await _flutterTts.setVoice({
+            'name': femaleVoice['name'] ?? '',
+            'locale': femaleVoice['locale'] ?? 'id-ID',
+          });
+        } catch (e) {
+          debugPrint('Error setting female voice: $e');
+        }
+        _pitch = (key == 'dian') ? 1.05 : 1.15;
+        _speechRate = (key == 'dian') ? 0.48 : 0.58;
+      } else {
+        // Jika browser/sistem TIDAK menyediakan voice 'Gadis' secara langsung:
+        // Lakukan manipulasi akustik frekuensi vokal wanita yang jelas
+        _pitch = 1.45; // Frekuensi vokal wanita yang jelas
+        _speechRate = (key == 'dian') ? 0.48 : 0.58;
+      }
+
+      try {
+        await _flutterTts.setPitch(_pitch);
+        await _flutterTts.setSpeechRate(_speechRate);
+      } catch (_) {}
+    } else {
+      // Profil BIMA (Pria): Cari voice mengandung 'Ardi' atau 'male' pada locale 'id'
+      Map<String, String>? maleVoice;
+
+      for (final item in _availableVoices) {
+        if (item is Map) {
+          final name = (item['name'] ?? '').toString();
+          final locale =
+              (item['locale'] ?? item['language'] ?? '').toString().toLowerCase();
+          final gender = (item['gender'] ?? '').toString().toLowerCase();
+          final nameLower = name.toLowerCase();
+
+          final isId = locale.contains('id') || nameLower.contains('indonesia');
+          if (!isId) continue;
+
+          final isForbiddenFemale = name.contains('Gadis') ||
+              gender.contains('female') ||
+              nameLower.contains('female');
+          if (isForbiddenFemale) continue;
+
+          final isArdi = name.contains('Ardi');
+          final isMaleCandidate = isArdi ||
+              nameLower.contains('andika') ||
+              (gender.contains('male') && !gender.contains('female')) ||
+              (nameLower.contains('male') && !nameLower.contains('female')) ||
+              nameLower.contains('bima');
+
+          if (isMaleCandidate) {
+            maleVoice = {
+              'name': name,
+              'locale': (item['locale'] ?? item['language'] ?? 'id-ID').toString(),
+            };
+            if (isArdi) break; // Prioritas utama: Ardi
+          }
+        }
+      }
+
+      if (maleVoice != null) {
+        try {
+          await _flutterTts.setVoice({
+            'name': maleVoice['name'] ?? '',
+            'locale': maleVoice['locale'] ?? 'id-ID',
+          });
+        } catch (e) {
+          debugPrint('Error setting male voice: $e');
+        }
+      }
+
+      _pitch = 0.85;
+      _speechRate = 0.48;
+
+      try {
+        await _flutterTts.setPitch(_pitch);
+        await _flutterTts.setSpeechRate(_speechRate);
+      } catch (_) {}
     }
 
     if (saveToPrefs) {
       try {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_voicePrefKey, profile.id);
-        await prefs.setString('${_voicePrefKey}_name', _selectedProfileName);
+        await prefs.setString(_voicePrefKey, key);
+        await prefs.setString('${_voicePrefKey}_name', key);
       } catch (_) {}
     }
 
-    // Jika sedang memutar suara, beralih langsung ke suara baru dari posisi kata saat ini
+    // Jika sedang membaca dan teks ada, alihkan langsung ke suara baru dari posisi kata saat ini
     if (_playbackState == TtsPlaybackState.playing && _currentText.isNotEmpty) {
       final resumeIndex = _lastPausedCharIndex;
       await stop();
@@ -542,184 +666,38 @@ class TtsService {
     }
   }
 
-  /// Memasang voice objek native dengan dukungan khusus Microsoft Edge Natural Voices pada Web
-  /// dan Google TTS Voice Pria/Wanita pada Android/Desktop
-  Future<void> _setNativeVoiceForProfile(TtsVoiceProfile profile) async {
-    try {
-      final isMale = profile.id.toLowerCase() == 'bima' ||
-          profile.gender.toLowerCase() == 'pria';
-      final isFemale = profile.id.toLowerCase() == 'dian' ||
-          profile.id.toLowerCase() == 'laras' ||
-          profile.gender.toLowerCase() == 'wanita';
-      final dynamic rawVoices = await _flutterTts.getVoices;
-
-      if (rawVoices is List && rawVoices.isNotEmpty) {
-        Map<String, String>? matchedVoice;
-
-        if (kIsWeb) {
-          // Khusus Web / Microsoft Edge Natural Voices
-          for (final item in rawVoices) {
-            if (item is Map) {
-              final name = (item['name'] ?? '').toString();
-              final locale =
-                  (item['locale'] ?? item['language'] ?? '').toString();
-              final isId = locale.toLowerCase().contains('id') ||
-                  name.toLowerCase().contains('indonesia');
-
-              if (isId) {
-                if (isFemale) {
-                  // Dian & Laras: Kunci suara wanita ('Gadis' / Natural female), HINDARI KERAS 'Ardi'
-                  final isArdi = name.contains('Ardi') ||
-                      name.contains('Andika') ||
-                      (name.toLowerCase().contains('male') &&
-                          !name.toLowerCase().contains('female'));
-                  final isGadis = name.contains('Gadis') ||
-                      name.toLowerCase().contains('female');
-
-                  if (isGadis || (name.contains('Natural') && !isArdi)) {
-                    matchedVoice = {
-                      'name': name,
-                      'locale': locale.isNotEmpty ? locale : 'id-ID',
-                    };
-                    if (isGadis) break; // Prioritas utama: Gadis
-                  }
-                } else if (isMale) {
-                  // Bima: Kunci suara pria ('Ardi' / Natural male), HINDARI 'Gadis'
-                  final isGadis = name.contains('Gadis') ||
-                      name.toLowerCase().contains('female');
-                  final isArdi = name.contains('Ardi') ||
-                      name.contains('Andika') ||
-                      (name.toLowerCase().contains('male') &&
-                          !name.toLowerCase().contains('female'));
-
-                  if (isArdi || (name.contains('Natural') && !isGadis)) {
-                    matchedVoice = {
-                      'name': name,
-                      'locale': locale.isNotEmpty ? locale : 'id-ID',
-                    };
-                    if (isArdi) break; // Prioritas utama: Ardi
-                  }
-                }
-              }
-            }
-          }
-        } else {
-          // Android / Desktop native
-          for (final item in rawVoices) {
-            if (item is Map) {
-              final name = (item['name'] ?? '').toString();
-              final locale =
-                  (item['locale'] ?? item['language'] ?? '').toString();
-              final gender = (item['gender'] ?? '').toString().toLowerCase();
-              final isId = locale.toLowerCase().contains('id') ||
-                  name.toLowerCase().contains('indonesia');
-
-              if (isId) {
-                if (isFemale) {
-                  final isMaleVoice = gender == 'male' ||
-                      (name.toLowerCase().contains('male') &&
-                          !name.toLowerCase().contains('female')) ||
-                      name.contains('Ardi') ||
-                      name.contains('Andika') ||
-                      name.contains('bima');
-                  final isFemaleVoice = gender == 'female' ||
-                      name.toLowerCase().contains('female') ||
-                      name.contains('Gadis') ||
-                      name.contains('dfz#female') ||
-                      name.contains('ide#female') ||
-                      name.contains('dian') ||
-                      name.contains('laras');
-
-                  if (isFemaleVoice || (!isMaleVoice && gender != 'male')) {
-                    matchedVoice = {
-                      'name': name,
-                      'locale': locale.isNotEmpty ? locale : 'id-ID',
-                    };
-                    if (isFemaleVoice) break;
-                  }
-                } else if (isMale) {
-                  final isFemaleVoice = gender == 'female' ||
-                      name.toLowerCase().contains('female') ||
-                      name.contains('Gadis');
-                  final isMaleVoice = gender == 'male' ||
-                      (name.toLowerCase().contains('male') &&
-                          !name.toLowerCase().contains('female')) ||
-                      name.contains('Ardi') ||
-                      name.contains('Andika') ||
-                      name.contains('bima');
-
-                  if (isMaleVoice || (!isFemaleVoice && gender != 'female')) {
-                    matchedVoice = {
-                      'name': name,
-                      'locale': locale.isNotEmpty ? locale : 'id-ID',
-                    };
-                    if (isMaleVoice) break;
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        if (matchedVoice != null) {
-          await _flutterTts.setVoice({
-            "name": matchedVoice['name'] ?? '',
-            "locale": matchedVoice['locale'] ?? 'id-ID',
-          });
-          return;
-        }
-      }
-
-      if (profile.nativeVoice != null) {
-        final nativeName = profile.nativeVoice!['name'] ?? '';
-        final isConflict = isFemale &&
-            (nativeName.contains('Ardi') ||
-                (nativeName.toLowerCase().contains('male') &&
-                    !nativeName.toLowerCase().contains('female')));
-        if (!isConflict) {
-          await _flutterTts.setVoice({
-            "name": nativeName,
-            "locale": profile.nativeVoice!['locale'] ?? 'id-ID',
-          });
-        }
-      }
-    } catch (e) {
-      debugPrint('setVoice notice: $e');
-    }
+  /// Mengubah profil suara secara instan dengan parameter akustik adaptif per platform
+  Future<void> applyVoiceProfile(String profileName, {bool saveToPrefs = true}) async {
+    await setProfile(profileName, saveToPrefs: saveToPrefs);
   }
 
   /// Memutar sampel suara profil secara langsung tanpa ter-override oleh nilai default
   Future<void> speakProfileSample(String profileKey) async {
     final lower = profileKey.toLowerCase();
-    final profile = _voiceProfiles.firstWhere(
-      (p) =>
-          p.name.toLowerCase() == lower ||
-          p.id.toLowerCase() == lower ||
-          (lower.contains('bima') && p.id == 'bima') ||
-          (lower.contains('dian') && p.id == 'dian') ||
-          (lower.contains('laras') && p.id == 'laras'),
-      orElse: () => _voiceProfiles.first,
-    );
-
-    _selectedProfileName = profile.name;
-    final targetPitch = getPlatformPitch(profile.id);
-    final targetRate = getPlatformSpeechRate(profile.id);
-
-    _pitch = targetPitch;
-    _speechRate = targetRate;
-
-    try {
-      await _flutterTts.stop();
-      await _flutterTts.setPitch(targetPitch);
-      await _flutterTts.setSpeechRate(targetRate);
-
-      await _setNativeVoiceForProfile(profile);
-    } catch (e) {
-      debugPrint('Error applying sample voice: $e');
+    final String key;
+    if (lower.contains('dian')) {
+      key = 'dian';
+    } else if (lower.contains('laras')) {
+      key = 'laras';
+    } else {
+      key = 'bima';
     }
 
-    const sampleText =
-        'Halo, Cak Faruq. Ini adalah contoh suara pembacaan yang tenang dan ramah disleksia.';
+    await stop();
+    await setProfile(key, saveToPrefs: false);
+
+    final String sampleText;
+    if (key == 'bima') {
+      sampleText =
+          'Halo, ini adalah contoh suara pria yang tenang dan berbobot.';
+    } else if (key == 'dian') {
+      sampleText =
+          'Halo, ini adalah contoh suara wanita yang tenang dan jelas.';
+    } else {
+      sampleText =
+          'Halo, ini adalah contoh suara wanita dengan artikulasi cepat dan tegas.';
+    }
+
     _currentText = sampleText;
     _lastPausedCharIndex = 0;
     _receivedNativeProgress = false;
@@ -742,6 +720,9 @@ class TtsService {
   /// Memulai atau melanjutkan pembacaan teks dari offset karakter tertentu
   Future<void> speak(String text, {int fromCharIndex = 0}) async {
     final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    await _ensureVoicesLoaded();
     if (trimmed.isEmpty) return;
 
     _currentText = text;

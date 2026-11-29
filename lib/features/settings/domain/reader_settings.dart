@@ -171,7 +171,7 @@ class ReaderSettings {
     this.interWordPauseMs = 200,
     this.phonicSyllableColoring = false,
     this.showReadingRuler = true,
-    this.voiceProfile = 'Bima - Pria Tenang',
+    this.voiceProfile = 'bima',
     this.syncWordHighlight = true,
     this.autoSyllableSplit = true,
   });
@@ -253,7 +253,11 @@ class ReaderSettings {
       interWordPauseMs: map['interWordPauseMs'] as int? ?? 200,
       phonicSyllableColoring: map['phonicSyllableColoring'] as bool? ?? false,
       showReadingRuler: map['showReadingRuler'] as bool? ?? true,
-      voiceProfile: map['voiceProfile'] as String? ?? 'Bima - Pria Tenang',
+      voiceProfile: ((map['voiceProfile'] as String?)?.toLowerCase().contains('dian') == true)
+          ? 'dian'
+          : (((map['voiceProfile'] as String?)?.toLowerCase().contains('laras') == true)
+              ? 'laras'
+              : 'bima'),
       syncWordHighlight: map['syncWordHighlight'] as bool? ?? true,
       autoSyllableSplit: map['autoSyllableSplit'] as bool? ?? true,
     );
