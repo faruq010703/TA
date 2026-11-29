@@ -85,7 +85,7 @@ class AppTheme {
         ),
       ),
 
-      // Card Theme dengan border lembut
+      // Card Theme dengan border halus 1px berwarna #E8E2D5
       cardTheme: CardTheme(
         color: AppColors.surface,
         elevation: 0,
@@ -93,7 +93,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppDimens.radiusL),
           side: const BorderSide(
             color: AppColors.border,
-            width: AppDimens.borderWidthStandard,
+            width: 1.0,
           ),
         ),
         margin: EdgeInsets.zero,

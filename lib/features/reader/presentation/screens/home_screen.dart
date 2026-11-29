@@ -184,7 +184,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final filteredHistory = _filterDocuments(state.history);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF8EE), // Latar anti-silau BacaTenang
+      backgroundColor: const Color(0xFFFAF8F5), // Latar krem hangat lembut anti-silau
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _scanWithCamera(context),
         backgroundColor: AppColors.primary,
@@ -198,9 +198,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFFFAF7EF),
+          color: Color(0xFFFFFFFF),
           border: Border(
-            top: BorderSide(color: Color(0xFFDFD7C4), width: 1.2),
+            top: BorderSide(color: Color(0xFFE8E2D5), width: 1.0),
           ),
         ),
         child: BottomNavigationBar(
@@ -213,9 +213,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               _openAppearanceSettings(context);
             }
           },
-          backgroundColor: const Color(0xFFFAF7EF),
+          backgroundColor: const Color(0xFFFFFFFF),
           selectedItemColor: AppColors.primary,
-          unselectedItemColor: const Color(0xFF78716C),
+          unselectedItemColor: const Color(0xFF64748B),
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
           type: BottomNavigationBarType.fixed,
@@ -240,9 +240,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
-      body: Stack(
-        children: [
-          SafeArea(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFFAF8F5), // Krem hangat lembut atas
+              Color(0xFFF2EDE4), // Gradien halus ke bawah
+            ],
+          ),
+        ),
+        child: Stack(
+          children: [
+            SafeArea(
             child: CustomScrollView(
               physics: const BouncingScrollPhysics(),
               slivers: [
@@ -342,33 +353,122 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
 
-                // SAMBUTAN KHAS: "Halo, Cak Faruq 👋"
+                // SAMBUTAN KHAS: Banner Modern "Halo, Cak Faruq 👋"
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppDimens.space20,
                       vertical: AppDimens.space10,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Halo, Cak Faruq 👋',
-                          style: AppTextStyles.headlineLarge.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 24,
-                            color: const Color(0xFF1E242B),
-                          ),
+                    child: Container(
+                      padding: const EdgeInsets.all(AppDimens.space20),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF2B4C7E), // Deep Calm Indigo
+                            Color(0xFF3E649E), // Calm Blue-Gray
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Siap melanjutkan perjalanan membaca yang tenang dan menyenangkan hari ini?',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: const Color(0xFF4A5568),
-                            fontSize: 13.5,
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x262B4C7E),
+                            blurRadius: 18,
+                            offset: Offset(0, 8),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.18),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.spa_rounded,
+                                        color: Color(0xFFD1FAE5),
+                                        size: 14,
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        'Membaca Ramah Disleksia',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.3,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'Halo, Cak Faruq 👋',
+                                  style: AppTextStyles.headlineLarge.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 22,
+                                    color: Colors.white,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Ruang tenang untuk membaca dengan ritme santai dan nyaman bagi mata.',
+                                  style: AppTextStyles.bodyMedium.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.90),
+                                    fontSize: 12.5,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          // Ikon buku / gelombang suara dekoratif di sisi kanan
+                          Container(
+                            width: 58,
+                            height: 58,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.15),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.28),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Icon(
+                                  Icons.graphic_eq_rounded,
+                                  color: Colors.white.withValues(alpha: 0.35),
+                                  size: 40,
+                                ),
+                                const Icon(
+                                  Icons.auto_stories_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -433,19 +533,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       vertical: AppDimens.space12,
                     ),
                     child: Container(
-                      padding: const EdgeInsets.all(AppDimens.space16),
+                      padding: const EdgeInsets.all(AppDimens.space18),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAF7EF),
-                        borderRadius: BorderRadius.circular(AppDimens.radiusL),
+                        color: const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: const Color(0xFFDFD7C4),
-                          width: 1.5,
+                          color: const Color(0xFFE8E2D5),
+                          width: 1.0,
                         ),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x10000000),
-                            blurRadius: 8,
-                            offset: Offset(0, 3),
+                            color: Color(0x0D1F2937),
+                            blurRadius: 16,
+                            offset: Offset(0, 6),
                           ),
                         ],
                       ),
@@ -461,17 +561,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEBF5FB),
+                                  color: const Color(0xFFEFF4FA),
                                   borderRadius:
                                       BorderRadius.circular(AppDimens.radiusS),
                                   border: Border.all(
-                                    color: const Color(0xFFBFDDF0),
+                                    color: const Color(0xFFE8E2D5),
                                   ),
                                 ),
                                 child: Text(
                                   'Buku Referensi Akademik',
                                   style: AppTextStyles.badge.copyWith(
-                                    color: const Color(0xFF1D4ED8),
+                                    color: AppColors.primary,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -480,7 +580,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               Text(
                                 '65% Selesai',
                                 style: AppTextStyles.bodySmall.copyWith(
-                                  color: AppColors.primary,
+                                  color: AppColors.secondary,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 12,
                                 ),
@@ -515,22 +615,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: const LinearProgressIndicator(
                               value: 0.65,
                               minHeight: 7,
-                              backgroundColor: Color(0xFFE2DDD1),
+                              backgroundColor: Color(0xFFE8E2D5),
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF2563EB),
+                                AppColors.primary,
                               ),
                             ),
                           ),
                           const SizedBox(height: AppDimens.space14),
 
-                          // Tombol Aksi Biru "▶ Lanjut Baca"
+                          // Tombol Aksi "▶ Lanjut Baca"
                           Align(
                             alignment: Alignment.centerRight,
                             child: ElevatedButton.icon(
                               onPressed: () =>
                                   _openReader(context, _continueReadingDoc),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF2563EB),
+                                backgroundColor: AppColors.primary,
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 18,
@@ -681,6 +781,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

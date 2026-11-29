@@ -726,25 +726,31 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
           // FLOATING AUDIO BAR DI BAGIAN BAWAH (Sesuai screen.png)
           Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
+            left: 16,
+            right: 16,
+            bottom: 12,
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppDimens.space16,
-                vertical: AppDimens.space10,
+                horizontal: AppDimens.space18,
+                vertical: AppDimens.space12,
               ),
               decoration: BoxDecoration(
                 color: theme.surfaceColor,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppDimens.radiusXL),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: const Color(0xFFE8E2D5),
+                  width: 1.0,
                 ),
-                border: Border.all(color: theme.borderColor, width: 1.5),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x1A000000),
-                    blurRadius: 12,
-                    offset: Offset(0, -3),
+                    color: Color(0x1F1F2937),
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                  ),
+                  BoxShadow(
+                    color: Color(0x0D000000),
+                    blurRadius: 6,
+                    offset: Offset(0, 2),
                   ),
                 ],
               ),
@@ -766,10 +772,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                         Expanded(
                           child: SliderTheme(
                             data: SliderThemeData(
-                              activeTrackColor: const Color(0xFF2563EB),
+                              activeTrackColor: AppColors.primary,
                               inactiveTrackColor:
                                   theme.textColor.withValues(alpha: 0.15),
-                              thumbColor: const Color(0xFF2563EB),
+                              thumbColor: AppColors.primary,
                               trackHeight: 3.5,
                               thumbShape: const RoundSliderThumbShape(
                                 enabledThumbRadius: 6,
@@ -888,21 +894,28 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                             ),
                             const SizedBox(width: 10),
 
-                            // Tombol Play / Pause Bundar Biru
+                            // Tombol Play / Pause Bundar Bergradien Deep Calm Indigo (#2B4C7E)
                             GestureDetector(
                               onTap: _ttsState == TtsPlaybackState.playing
                                   ? _pauseTts
                                   : _playTts,
                               child: Container(
-                                width: 52,
-                                height: 52,
+                                width: 54,
+                                height: 54,
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFF2563EB),
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFF2B4C7E), // Deep Calm Indigo
+                                      Color(0xFF3E649E), // Calm Blue-Gray
+                                    ],
+                                  ),
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Color(0x332563EB),
-                                      blurRadius: 10,
+                                      color: Color(0x382B4C7E),
+                                      blurRadius: 12,
                                       offset: Offset(0, 4),
                                     ),
                                   ],
@@ -995,15 +1008,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             ),
             decoration: isHighlighted
                 ? BoxDecoration(
-                    color: AppColors.highlightWord, // Kuning pastel lembut (#FFF59D)
+                    color: AppColors.highlightWord, // Soft Amber lembut ramah mata
                     borderRadius: BorderRadius.circular(6.0),
                     border: Border.all(
-                      color: AppColors.highlightWordBorder, // Border kuning (#FFE082)
+                      color: AppColors.highlightWordBorder, // Soft Amber (#F59E0B)
                       width: 1.5,
                     ),
                     boxShadow: const [
                       BoxShadow(
-                        color: Color(0x33FBC02D),
+                        color: Color(0x33F59E0B),
                         blurRadius: 4.0,
                         offset: Offset(0, 1),
                       ),

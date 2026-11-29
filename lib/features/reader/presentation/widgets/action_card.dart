@@ -36,36 +36,36 @@ class ActionCard extends StatelessWidget {
       onTap: onTap,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
-      borderWidth: AppDimens.borderWidthThick,
+      borderWidth: 1.0,
       borderRadius: AppDimens.radiusXL,
       padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.space20,
+        horizontal: AppDimens.space18,
         vertical: AppDimens.space16,
       ),
       semanticLabel: '$title. $subtitle. Tombol aksi.',
       child: ConstrainedBox(
         constraints: const BoxConstraints(
-          minHeight: AppDimens.actionCardMinHeight,
+          minHeight: 88,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Kontainer Ikon Berwarna Kontras Tinggi
+            // Kontainer Ikon Berbentuk Kotak Membulat (BorderRadius: 14) Bento Card
             Container(
-              width: 58,
-              height: 58,
+              width: 54,
+              height: 54,
               decoration: BoxDecoration(
                 color: iconBgColor,
-                borderRadius: BorderRadius.circular(AppDimens.radiusM),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: iconColor.withValues(alpha: 0.25),
-                  width: 1.5,
+                  color: iconColor.withValues(alpha: 0.18),
+                  width: 1.0,
                 ),
               ),
               child: Icon(
                 icon,
                 color: iconColor,
-                size: AppDimens.actionCardIconSize,
+                size: 26,
               ),
             ),
             const SizedBox(width: AppDimens.space16),
@@ -80,7 +80,7 @@ class ActionCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppDimens.space8,
-                      vertical: AppDimens.space2,
+                      vertical: 2,
                     ),
                     decoration: BoxDecoration(
                       color: iconBgColor,
@@ -90,7 +90,9 @@ class ActionCard extends StatelessWidget {
                       badgeText.toUpperCase(),
                       style: AppTextStyles.badge.copyWith(
                         color: iconColor,
-                        fontSize: 10.5,
+                        fontSize: 10.0,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
                       ),
                     ),
                   ),
@@ -99,43 +101,44 @@ class ActionCard extends StatelessWidget {
                   // Judul Aksi Besar
                   Text(
                     title,
-                    style: AppTextStyles.headlineSmall.copyWith(
+                    style: AppTextStyles.titleMedium.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
+                      fontSize: 16.0,
                     ),
                   ),
-                  const SizedBox(height: AppDimens.space4),
+                  const SizedBox(height: 3),
 
                   // Deskripsi Ramah
                   Text(
                     subtitle,
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textSecondary,
-                      fontSize: 13.0,
-                      height: 1.4,
+                      fontSize: 12.5,
+                      height: 1.35,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: AppDimens.space8),
+            const SizedBox(width: AppDimens.space10),
 
-            // Tombol Panah Bantuan Navigasi
+            // Tombol Panah Bantuan Navigasi (arrow_forward_ios)
             Container(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
-                color: AppColors.surfaceWarm,
+                color: const Color(0xFFFAF8F5),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: borderColor,
-                  width: 1.2,
+                  color: const Color(0xFFE8E2D5),
+                  width: 1.0,
                 ),
               ),
-              child: Icon(
-                Icons.arrow_forward_rounded,
-                color: iconColor,
-                size: 20,
+              child: const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Color(0xFF94A3B8),
+                size: 13,
               ),
             ),
           ],

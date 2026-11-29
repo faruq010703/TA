@@ -142,9 +142,9 @@ class _AppearanceSettingsScreenState
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF8EE), // Latar anti-silau BacaTenang
+      backgroundColor: const Color(0xFFFAF8F5), // Latar krem hangat lembut ramah disleksia
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAF7EF),
+        backgroundColor: const Color(0xFFFAF8F5),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF1E242B)),
@@ -732,11 +732,18 @@ class _AppearanceSettingsScreenState
     required Widget child,
   }) {
     return Container(
-      padding: const EdgeInsets.all(AppDimens.space16),
+      padding: const EdgeInsets.all(AppDimens.space18),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF7EF),
-        borderRadius: BorderRadius.circular(AppDimens.radiusL),
-        border: Border.all(color: const Color(0xFFDFD7C4), width: 1.2),
+        color: const Color(0xFFFFFFFF), // Putih gading bersih
+        borderRadius: BorderRadius.circular(AppDimens.radiusXL),
+        border: Border.all(color: const Color(0xFFE8E2D5), width: 1.0),
+        boxShadow: const [
+          BoxShadow(
+            blurRadius: 16,
+            offset: Offset(0, 6),
+            color: Color(0x0D1F2937),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,7 +751,7 @@ class _AppearanceSettingsScreenState
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(AppDimens.radiusS),
@@ -779,10 +786,10 @@ class _AppearanceSettingsScreenState
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : const Color(0xFFECE5D2),
+          color: isSelected ? AppColors.primary : const Color(0xFFFAF8F5),
           borderRadius: BorderRadius.circular(AppDimens.radiusM),
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFDFD7C4),
+            color: isSelected ? AppColors.primary : const Color(0xFFE8E2D5),
           ),
         ),
         child: Text(
@@ -813,16 +820,26 @@ class _AppearanceSettingsScreenState
       onTap: () {
         setState(() => _voiceProfile = name);
       },
-      borderRadius: BorderRadius.circular(AppDimens.radiusM),
-      child: Container(
+      borderRadius: BorderRadius.circular(AppDimens.radiusL),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryLight : const Color(0xFFFAF7EF),
-          borderRadius: BorderRadius.circular(AppDimens.radiusM),
+          color: isSelected ? const Color(0xFFEFF4FA) : const Color(0xFFFAF8F5),
+          borderRadius: BorderRadius.circular(AppDimens.radiusL),
           border: Border.all(
-            color: isSelected ? AppColors.primary : const Color(0xFFDFD7C4),
-            width: isSelected ? 1.8 : 1.0,
+            color: isSelected ? AppColors.primary : const Color(0xFFE8E2D5),
+            width: isSelected ? 2.0 : 1.0,
           ),
+          boxShadow: isSelected
+              ? const [
+                  BoxShadow(
+                    color: Color(0x142B4C7E),
+                    blurRadius: 10,
+                    offset: Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           children: [
@@ -840,14 +857,40 @@ class _AppearanceSettingsScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    style: AppTextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: const Color(0xFF1E242B),
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        name,
+                        style: AppTextStyles.titleSmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                          color: const Color(0xFF1E242B),
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            'Aktif',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
+                  const SizedBox(height: 2),
                   Text(
                     desc,
                     style: AppTextStyles.bodySmall.copyWith(

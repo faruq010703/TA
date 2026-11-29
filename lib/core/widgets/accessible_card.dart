@@ -85,9 +85,9 @@ class _AccessibleCardState extends State<AccessibleCard>
           ),
           boxShadow: const [
             BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 10.0,
-              offset: Offset(0, 3),
+              color: Color(0x0D1F2937),
+              blurRadius: 16.0,
+              offset: Offset(0, 6),
             ),
           ],
         ),

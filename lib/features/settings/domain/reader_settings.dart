@@ -59,11 +59,11 @@ enum ReaderFontFamily {
 enum ReaderColorTheme {
   cream(
     displayName: 'Krem Hangat',
-    backgroundColor: Color(0xFFFBF8EE), // #FBF8EE krem hangat ramah Irlen Syndrome
+    backgroundColor: Color(0xFFFAF8F5), // #FAF8F5 krem hangat ramah disleksia
     textColor: Color(0xFF1E242B),
-    shadingColor: Color(0xFFF3EEDC),
-    surfaceColor: Color(0xFFFAF7EF),
-    borderColor: Color(0xFFDFD7C4),
+    shadingColor: Color(0xFFF2EDE4),
+    surfaceColor: Color(0xFFFFFFFF),
+    borderColor: Color(0xFFE8E2D5),
     isDark: false,
   ),
   lightGrey(
