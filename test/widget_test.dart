@@ -172,6 +172,11 @@ void main() {
     );
     expect(find.text('Jurnal Psikologi Kognitif - Bab 3'), findsOneWidget);
     expect(find.text('▶ Lanjut Baca'), findsOneWidget);
+
+    // Uji klik tab Koleksi pada Bottom Navigation Bar
+    await tester.tap(find.text('Koleksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Koleksi Bacaan'), findsOneWidget);
   });
 
   testWidgets('OnboardingScreen calibration controls and navigation flow',

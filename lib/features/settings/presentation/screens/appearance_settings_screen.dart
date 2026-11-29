@@ -577,21 +577,21 @@ class _AppearanceSettingsScreenState
                     profileKey: 'bima',
                     name: 'Bima (Pria Tenang)',
                     desc: 'Pria Tenang & Berbobot',
-                    icon: Icons.face_rounded,
+                    icon: Icons.face,
                   ),
                   const SizedBox(height: 8),
                   _buildVoiceTile(
                     profileKey: 'dian',
                     name: 'Dian (Wanita Tenang)',
                     desc: 'Wanita Alami, Lembut & Tenang',
-                    icon: Icons.face_3_rounded,
+                    icon: Icons.face_3,
                   ),
                   const SizedBox(height: 8),
                   _buildVoiceTile(
                     profileKey: 'laras',
                     name: 'Laras (Wanita Cepat/Jelas)',
                     desc: 'Wanita Artikulasi Cepat & Tegas',
-                    icon: Icons.face_4_rounded,
+                    icon: Icons.face_4,
                   ),
 
                   const SizedBox(height: AppDimens.space16),
@@ -819,6 +819,8 @@ class _AppearanceSettingsScreenState
     return InkWell(
       onTap: () {
         setState(() => _voiceProfile = name);
+        // Langsung kunci profil suara di TtsService seketika saat kartu diklik
+        ref.read(ttsServiceProvider).applyVoiceProfile(name);
       },
       borderRadius: BorderRadius.circular(AppDimens.radiusL),
       child: AnimatedContainer(
@@ -848,7 +850,10 @@ class _AppearanceSettingsScreenState
               groupValue: isSelected ? name : '',
               activeColor: AppColors.primary,
               onChanged: (val) {
-                if (val != null) setState(() => _voiceProfile = val);
+                if (val != null) {
+                  setState(() => _voiceProfile = val);
+                  ref.read(ttsServiceProvider).applyVoiceProfile(val);
+                }
               },
             ),
             Icon(icon, size: 24, color: AppColors.primary),

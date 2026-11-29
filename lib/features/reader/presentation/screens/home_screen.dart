@@ -11,8 +11,8 @@ import '../../../settings/presentation/screens/appearance_settings_screen.dart';
 import '../../domain/models/reading_document.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/action_card.dart';
-import '../widgets/reading_history_card.dart';
 import '../widgets/upload_source_dialog.dart';
+import 'collection_screen.dart';
 import 'manual_text_dialog.dart';
 import 'reader_screen.dart';
 
@@ -31,7 +31,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentBottomNavIndex = 0;
-  final int _selectedFilter = 0; // 0: Semua, 1: Sedang Dibaca, 2: Selesai
 
   // Dokumen unggulan "Lanjutkan Membaca"
   final ReadingDocument _continueReadingDoc = ReadingDocument(
@@ -168,21 +167,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  List<ReadingDocument> _filterDocuments(List<ReadingDocument> docs) {
-    if (_selectedFilter == 1) {
-      return docs.where((doc) => !doc.isCompleted).toList();
-    } else if (_selectedFilter == 2) {
-      return docs.where((doc) => doc.isCompleted).toList();
-    }
-    return docs;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(homeControllerProvider);
-    final controller = ref.read(homeControllerProvider.notifier);
-    final filteredHistory = _filterDocuments(state.history);
-
     return Scaffold(
       backgroundColor: const Color(0xFFFAF8F5), // Latar krem hangat lembut anti-silau
       floatingActionButton: FloatingActionButton.extended(
@@ -206,12 +192,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: BottomNavigationBar(
           currentIndex: _currentBottomNavIndex,
           onTap: (index) {
+            if (index == 2 || index == 3) {
+              _openAppearanceSettings(context);
+              return;
+            }
             setState(() {
               _currentBottomNavIndex = index;
             });
-            if (index == 2 || index == 3) {
-              _openAppearanceSettings(context);
-            }
           },
           backgroundColor: const Color(0xFFFFFFFF),
           selectedItemColor: AppColors.primary,
@@ -251,14 +238,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ],
           ),
         ),
-        child: Stack(
+        child: IndexedStack(
+          index: _currentBottomNavIndex == 1 ? 1 : 0,
           children: [
-            SafeArea(
-            child: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                // HEADER ATAS: Brand "BacaTenang" & Ikon Pengaturan Tampilan
-                SliverToBoxAdapter(
+            _buildBerandaView(context),
+            CollectionScreen(
+              onOpenDocument: (doc) => _openReader(context, doc),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBerandaView(BuildContext context) {
+    return SafeArea(
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          // HEADER ATAS: Brand "BacaTenang" & Ikon Pengaturan Tampilan
+          SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.only(
                       left: AppDimens.space20,
@@ -659,129 +658,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
 
-                // SECTION TITLE: RIWAYAT DOKUMEN DENGAN TOMBOL "LIHAT SEMUA >"
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: AppDimens.space20,
-                      right: AppDimens.space20,
-                      top: AppDimens.space14,
-                      bottom: AppDimens.space8,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Riwayat Dokumen',
-                          style: AppTextStyles.headlineSmall.copyWith(
-                            color: const Color(0xFF1E242B),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {},
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                          ),
-                          child: Row(
-                            children: const [
-                              Text(
-                                'Lihat Semua',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                              Icon(Icons.chevron_right_rounded, size: 18),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // DAFTAR RIWAYAT DOKUMEN
-                if (filteredHistory.isEmpty)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimens.space20,
-                        vertical: AppDimens.space12,
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(AppDimens.space20),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFAF7EF),
-                          borderRadius: BorderRadius.circular(AppDimens.radiusL),
-                          border: Border.all(color: const Color(0xFFDFD7C4)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.menu_book_rounded,
-                              size: 40,
-                              color: AppColors.textMuted,
-                            ),
-                            const SizedBox(height: AppDimens.space10),
-                            Text(
-                              'Belum Ada Dokumen Tambahan',
-                              style: AppTextStyles.titleMedium.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Pindai kamera atau tempel teks untuk menambah bacaan baru.',
-                              style: AppTextStyles.bodySmall,
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  )
-                else
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimens.space20,
-                    ),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final doc = filteredHistory[index];
-                          return Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppDimens.space12,
-                            ),
-                            child: ReadingHistoryCard(
-                              document: doc,
-                              onTap: () => _openReader(context, doc),
-                              onDelete: () =>
-                                  controller.deleteDocument(doc.id),
-                            ),
-                          );
-                        },
-                        childCount: filteredHistory.length,
-                      ),
-                    ),
-                  ),
-
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: 90.0),
-                ),
-              ],
-            ),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: 90.0),
           ),
         ],
       ),
-    ),
-  );
-}
+    );
+  }
 }

@@ -376,9 +376,15 @@ class TtsService {
                       name.toLowerCase().contains('indonesia');
 
                   if (isId) {
-                    // Pria: nama suara mengandung 'Ardi' atau 'Natural' dengan locale 'id-ID'
-                    if (name.contains('Ardi') ||
-                        (name.contains('Natural') && locale.contains('id-ID'))) {
+                    final isArdi = name.contains('Ardi') ||
+                        name.contains('Andika') ||
+                        (name.toLowerCase().contains('male') &&
+                            !name.toLowerCase().contains('female'));
+                    final isGadis = name.contains('Gadis') ||
+                        name.toLowerCase().contains('female');
+
+                    // Pria: nama suara mengandung 'Ardi' atau 'Andika'
+                    if (isArdi || (name.contains('Natural') && !isGadis)) {
                       _voiceProfiles[0] = _voiceProfiles[0].copyWith(
                         nativeVoice: {
                           'name': name,
@@ -386,15 +392,16 @@ class TtsService {
                         },
                       );
                     }
-                    // Wanita (Dian & Laras): nama suara mengandung 'Gadis' atau 'Natural' dengan locale 'id-ID'
-                    if (name.contains('Gadis') ||
-                        (name.contains('Natural') && locale.contains('id-ID'))) {
+                    // Wanita (Dian & Laras): nama suara mengandung 'Gadis' (HINDARI 'Ardi')
+                    if (isGadis || (name.contains('Natural') && !isArdi)) {
                       final femaleVoice = {
                         'name': name,
                         'locale': locale.isNotEmpty ? locale : 'id-ID',
                       };
-                      _voiceProfiles[1] = _voiceProfiles[1].copyWith(nativeVoice: femaleVoice);
-                      _voiceProfiles[2] = _voiceProfiles[2].copyWith(nativeVoice: femaleVoice);
+                      _voiceProfiles[1] =
+                          _voiceProfiles[1].copyWith(nativeVoice: femaleVoice);
+                      _voiceProfiles[2] =
+                          _voiceProfiles[2].copyWith(nativeVoice: femaleVoice);
                     }
                   }
                 }
@@ -539,7 +546,11 @@ class TtsService {
   /// dan Google TTS Voice Pria/Wanita pada Android/Desktop
   Future<void> _setNativeVoiceForProfile(TtsVoiceProfile profile) async {
     try {
-      final isMale = profile.gender.toLowerCase() == 'pria';
+      final isMale = profile.id.toLowerCase() == 'bima' ||
+          profile.gender.toLowerCase() == 'pria';
+      final isFemale = profile.id.toLowerCase() == 'dian' ||
+          profile.id.toLowerCase() == 'laras' ||
+          profile.gender.toLowerCase() == 'wanita';
       final dynamic rawVoices = await _flutterTts.getVoices;
 
       if (rawVoices is List && rawVoices.isNotEmpty) {
@@ -556,25 +567,37 @@ class TtsService {
                   name.toLowerCase().contains('indonesia');
 
               if (isId) {
-                if (isMale) {
-                  // Pria: nama suara mengandung 'Ardi' atau 'Natural' dengan locale 'id-ID'
-                  if (name.contains('Ardi') ||
-                      (name.contains('Natural') && locale.contains('id-ID'))) {
+                if (isFemale) {
+                  // Dian & Laras: Kunci suara wanita ('Gadis' / Natural female), HINDARI KERAS 'Ardi'
+                  final isArdi = name.contains('Ardi') ||
+                      name.contains('Andika') ||
+                      (name.toLowerCase().contains('male') &&
+                          !name.toLowerCase().contains('female'));
+                  final isGadis = name.contains('Gadis') ||
+                      name.toLowerCase().contains('female');
+
+                  if (isGadis || (name.contains('Natural') && !isArdi)) {
                     matchedVoice = {
                       'name': name,
                       'locale': locale.isNotEmpty ? locale : 'id-ID',
                     };
-                    break;
+                    if (isGadis) break; // Prioritas utama: Gadis
                   }
-                } else {
-                  // Wanita (Dian & Laras): nama suara mengandung 'Gadis' atau 'Natural' dengan locale 'id-ID'
-                  if (name.contains('Gadis') ||
-                      (name.contains('Natural') && locale.contains('id-ID'))) {
+                } else if (isMale) {
+                  // Bima: Kunci suara pria ('Ardi' / Natural male), HINDARI 'Gadis'
+                  final isGadis = name.contains('Gadis') ||
+                      name.toLowerCase().contains('female');
+                  final isArdi = name.contains('Ardi') ||
+                      name.contains('Andika') ||
+                      (name.toLowerCase().contains('male') &&
+                          !name.toLowerCase().contains('female'));
+
+                  if (isArdi || (name.contains('Natural') && !isGadis)) {
                     matchedVoice = {
                       'name': name,
                       'locale': locale.isNotEmpty ? locale : 'id-ID',
                     };
-                    break;
+                    if (isArdi) break; // Prioritas utama: Ardi
                   }
                 }
               }
@@ -592,31 +615,45 @@ class TtsService {
                   name.toLowerCase().contains('indonesia');
 
               if (isId) {
-                if (isMale) {
-                  if (gender == 'male' ||
-                      name.toLowerCase().contains('male') ||
+                if (isFemale) {
+                  final isMaleVoice = gender == 'male' ||
+                      (name.toLowerCase().contains('male') &&
+                          !name.toLowerCase().contains('female')) ||
                       name.contains('Ardi') ||
                       name.contains('Andika') ||
-                      name.contains('bima')) {
-                    matchedVoice = {
-                      'name': name,
-                      'locale': locale.isNotEmpty ? locale : 'id-ID',
-                    };
-                    break;
-                  }
-                } else {
-                  if (gender == 'female' ||
+                      name.contains('bima');
+                  final isFemaleVoice = gender == 'female' ||
                       name.toLowerCase().contains('female') ||
                       name.contains('Gadis') ||
                       name.contains('dfz#female') ||
                       name.contains('ide#female') ||
                       name.contains('dian') ||
-                      name.contains('laras')) {
+                      name.contains('laras');
+
+                  if (isFemaleVoice || (!isMaleVoice && gender != 'male')) {
                     matchedVoice = {
                       'name': name,
                       'locale': locale.isNotEmpty ? locale : 'id-ID',
                     };
-                    break;
+                    if (isFemaleVoice) break;
+                  }
+                } else if (isMale) {
+                  final isFemaleVoice = gender == 'female' ||
+                      name.toLowerCase().contains('female') ||
+                      name.contains('Gadis');
+                  final isMaleVoice = gender == 'male' ||
+                      (name.toLowerCase().contains('male') &&
+                          !name.toLowerCase().contains('female')) ||
+                      name.contains('Ardi') ||
+                      name.contains('Andika') ||
+                      name.contains('bima');
+
+                  if (isMaleVoice || (!isFemaleVoice && gender != 'female')) {
+                    matchedVoice = {
+                      'name': name,
+                      'locale': locale.isNotEmpty ? locale : 'id-ID',
+                    };
+                    if (isMaleVoice) break;
                   }
                 }
               }
@@ -634,10 +671,17 @@ class TtsService {
       }
 
       if (profile.nativeVoice != null) {
-        await _flutterTts.setVoice({
-          "name": profile.nativeVoice!['name'] ?? '',
-          "locale": profile.nativeVoice!['locale'] ?? 'id-ID',
-        });
+        final nativeName = profile.nativeVoice!['name'] ?? '';
+        final isConflict = isFemale &&
+            (nativeName.contains('Ardi') ||
+                (nativeName.toLowerCase().contains('male') &&
+                    !nativeName.toLowerCase().contains('female')));
+        if (!isConflict) {
+          await _flutterTts.setVoice({
+            "name": nativeName,
+            "locale": profile.nativeVoice!['locale'] ?? 'id-ID',
+          });
+        }
       }
     } catch (e) {
       debugPrint('setVoice notice: $e');
